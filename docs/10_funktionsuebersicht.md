@@ -61,8 +61,9 @@ E-Schema E2303.4, Hydraulikschaltplan 0430 HY01.
 - **Öldruckschalter** (masseschaltend) direkt ins Display (Pin 10) → Öldrucklampe.
 - **MIL/Motorfehler**: Pin wird in Zeitintervallen be-/entstromt → Blinkcodes
   (falls Fehler nicht über CAN auslesbar).
-- Startfreigabe: Start nur möglich, wenn keine Motordrehzahl anliegt und alle
-  Potis + Schalter „Arbeitsgerät Ein/Aus" der Funkfernbedienung auf Null stehen.
+- Startfreigabe (Phase 2, Funk): Start nur möglich, wenn keine Motordrehzahl
+  anliegt und alle Potis + Schalter „Arbeitsgerät Ein/Aus" der Funkfernbedienung
+  auf Null stehen.
 
 ## 6. Fahrzeugbeleuchtung
 
@@ -97,8 +98,9 @@ Bedienung über Drucktaster „Arbeitsgerät Umschaltung Drehrichtung" (rechter 
   Endstrom/Mengenbereich Arbeitsgerätepumpe, Druckgrenzen, Reaktionszeiten).
 - Parametrierung je Betriebsart über **IBEX-Tester** (Startstrom, Endstrom,
   Reaktionszeit, Name der Betriebsart).
-- Funkfernbedienung: **Normalbetrieb** und **Schneefräsen-/Stockfräsenbetrieb**,
-  Umschaltung über Tastenkombination am Sender (S10+S11 halten, S12 ziehen).
+- Funkfernbedienung (Phase 2): **Normalbetrieb** und
+  **Schneefräsen-/Stockfräsenbetrieb**, Umschaltung über Tastenkombination
+  am Sender (S10+S11 halten, S12 ziehen).
 
 ## 9. Bedienung / HMI
 
@@ -107,14 +109,17 @@ Bedienung über Drucktaster „Arbeitsgerät Umschaltung Drehrichtung" (rechter 
   Wahlschalter Handbetrieb/Funkbetrieb.
 - **Handgriffe**: Daumenrad, Drehgriff Lenkung, Rückwärtsfahrt-Taster,
   Arbeitsgerät Ein/Aus + Drehrichtung (rechts), ZH3 + Achsverstellung (links).
-- **Funkfernbedienung IMET**: 2 Joysticks (J1: Achse vor/zurück + ZH1;
-  J2: Fahren + Lenken), Potis (Fahrgeschwindigkeit, Arbeitsgerät, Motordrehzahl),
-  STOP-Pilztaster, Arbeitsgerät Vorwahl/Start/Drehrichtung, ZH2/ZH3,
-  Achsverschub, Motor-Fernstart, Verbinden-Taste.
-- **Display** (DM430 lt. Vorgabe / DM700 lt. Funktionsbeschreibung – zu klären):
-  Funktionen wie IBEX G4, zusätzlich Kamerafunktion; Fehlerseite mit Pfeiltasten
-  umschaltbar; Lichtbutton; Zapfwellensymbol; Servicemodus (Drücke, Temperaturen,
-  Poti-Ausgabewerte, Drosselklappe); Betriebsstunden; Fehlercodes.
+- **Funkfernbedienung IMET** (**Phase 2** – vorerst nicht umgesetzt; Wahlschalter,
+  Startfreigabe-Ausgang und CAN-Anbindung werden in der Architektur vorgesehen):
+  2 Joysticks (J1: Achse vor/zurück + ZH1; J2: Fahren + Lenken), Potis
+  (Fahrgeschwindigkeit, Arbeitsgerät, Motordrehzahl), STOP-Pilztaster,
+  Arbeitsgerät Vorwahl/Start/Drehrichtung, ZH2/ZH3, Achsverschub,
+  Motor-Fernstart, Verbinden-Taste.
+- **Display DM430** (festgelegt): Funktionen wie IBEX G4; Fehlerseite mit
+  Pfeiltasten umschaltbar; Lichtbutton; Zapfwellensymbol; Servicemodus (Drücke,
+  Temperaturen, Poti-Ausgabewerte, Drosselklappe); Betriebsstunden; Fehlercodes.
+  Die in der Funktionsbeschreibung (DM700) genannte **Kamerafunktion entfällt**
+  (DM430 ohne Videoeingang).
 
 ## 10. Sicherheits-/Schutzfunktionen (Detail: `60_fehlerliste.md`)
 
@@ -129,7 +134,7 @@ Bedienung über Drucktaster „Arbeitsgerät Umschaltung Drehrichtung" (rechter 
   bei ungültigem Signal keine Ausgabe an die Fahrpumpen.
 - Lenken nur bei plausiblem Druckwert des jeweiligen Rades (E0010–E0013).
 - Serviceintervalle 50 h / 200 h (E0020).
-- Funkbetrieb: Motorstartknopf softwareseitig verriegelt, wenn Motor läuft.
+- Funkbetrieb (Phase 2): Motorstartknopf softwareseitig verriegelt, wenn Motor läuft.
 
 ## 11. Nebenfunktionen
 

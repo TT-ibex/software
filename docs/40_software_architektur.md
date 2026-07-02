@@ -3,7 +3,7 @@
 Zwei PLUS+1-GUIDE-Projekte:
 
 1. **Hauptcontroller (XL)** – Maschinenlogik
-2. **Display (DM430/DM700)** – Anzeige/Bedienung, Kamerafunktion, Servicemodus
+2. **Display DM430** – Anzeige/Bedienung, Servicemodus
 
 ## Modulstruktur Hauptcontroller
 
@@ -34,8 +34,8 @@ Application
 ├── ThermalMonitor     Öltemperaturen (90/100/85 °C-Logik), Öldrücke (E0017/E0018)
 ├── OperatingModes     Betriebsarten 1/2/3/X: Parametersätze (Endstrom,
 │                      Druckgrenzen, SMR/SML-Funktion, Name)
-├── RemoteControl      IMET-Funk: Joysticks, Potis, Tasten, Normal-/Schnee-
-│                      fräsenbetrieb, Timeout-Überwachung, Motor-Fernstart
+├── RemoteControl      Phase 2 (Stub): IMET-Funk – Joysticks, Potis, Tasten,
+│                      Normal-/Schneefräsenbetrieb, Timeout, Motor-Fernstart
 ├── DisplayComms       CAN-Telegramme von/zum Display
 └── ParameterManager   EEPROM-Parameter (siehe 50_regelung_und_kompensation.md),
                        Defaults, Servicezugang („IBEX-Tester"-Ersatz)
@@ -73,7 +73,11 @@ INIT → STANDBY → BEREIT → FAHREN/ARBEITEN → STOP/FEHLER
 - **STOP/FEHLER**: Reaktion gemäß Fehlerklasse (`60_fehlerliste.md`),
   Quittierung über Totmann/Wippschalter/Daumenrad-Null.
 
-### Betriebsartenwahl Pult/Funk
+### Betriebsartenwahl Pult/Funk (Funk = Phase 2)
+
+In Phase 1 ist nur Pultbetrieb aktiv; die Umschaltlogik wird als Schnittstelle
+bereits angelegt (Quellenauswahl der Sollwerte), damit Funk später ohne Umbau
+ergänzt werden kann:
 
 - Wahlschalter „Vorwahl Fernbedienung ein" (DI13): bestromt = Funkbetrieb,
   **alle** Funktionen nur noch über Funk.

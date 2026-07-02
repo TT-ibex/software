@@ -4,9 +4,9 @@
 
 | Bus | Teilnehmer | Protokoll | Baudrate |
 |---|---|---|---|
-| CAN 1 | XL-Controller ↔ Display (DM430/DM700) | PLUS+1 proprietär / CANopen | 250 kBit/s (TBD) |
+| CAN 1 | XL-Controller ↔ Display **DM430** | PLUS+1 proprietär / CANopen | 250 kBit/s (TBD) |
 | CAN 2 | XL-Controller ↔ Kohler ECV936 EFI-ECU | **J1939** | 250 kBit/s |
-| CAN 3 (opt.) | XL-Controller ↔ IMET-Funkempfänger | lt. IMET (CANopen/J1939) | TBD |
+| CAN 3 | XL-Controller ↔ IMET-Funkempfänger – **Phase 2, vorsehen** | lt. IMET (CANopen/J1939) | TBD |
 | Service | PLUS+1 Service Tool über CG150 (Funktion „IBEX-Tester") | PLUS+1 | – |
 
 Vorgabe Funktionsbeschreibung: Motor-CAN **bevorzugt direkt am Controller**
@@ -47,9 +47,12 @@ Drehzahl-**Sollwert** an den Motor erfolgt analog (AO01: 0 V = 1500 U/min,
 - Fehlerseite blättern (Pfeiltasten) – rein displayintern
 
 Hinweis: Öldruckschalter Motor geht **direkt** ans Display (Pin 10, Öldrucklampe),
-nicht über CAN. Kamerafunktion (DM700 lt. Funktionsbeschreibung) ist displayintern.
+nicht über CAN. Kamerafunktion entfällt (DM430 ohne Videoeingang).
 
-## Funkfernbedienung IMET
+## Funkfernbedienung IMET (Phase 2 – vorerst nicht umgesetzt)
+
+Wird zunächst weggelassen; die Architektur sieht die Anbindung aber vor
+(CAN-Port, DI13 Vorwahl, DO13 Startfreigabe, Timeout-Logik im SafetyManager):
 
 - Sender mit 2 Joysticks, 3 Potis (Fahrgeschwindigkeit, Arbeitsgerät,
   Motordrehzahl), STOP-Pilz, Tasten (Arbeitsgerät Vorwahl/Start/Drehrichtung,
@@ -57,10 +60,8 @@ nicht über CAN. Kamerafunktion (DM700 lt. Funktionsbeschreibung) ist displayint
   Schneefräsenbetrieb (Umschaltung per Tastenkombination am Sender).
 - **Empfehlung:** Empfänger mit CAN-Schnittstelle → alle Funkbefehle als
   CAN-Botschaften, Timeout-Überwachung (Funkabriss → Neutral + Bremse).
-  Entlastet zudem das Pin-Budget massiv.
 - STOP-Funktion des Senders: hart verdrahtete Stop-Kette in den Zündkreis
   beibehalten (wie Bestand Bl.10), Software-Stop zusätzlich.
-- Genauer Empfängertyp und Botschaftsliste: → `90_offene_punkte.md`.
 
 ## Telemetrie
 

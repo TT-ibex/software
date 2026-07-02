@@ -23,7 +23,7 @@ Sensorspeisung +5 V vom Steuergerät.
 | DI10 | Zusatzhydraulik 1 Auf (Wippschalter Pult) | 12 V dig. | Bl.73.1 | TBD |
 | DI11 | Zusatzhydraulik 3 Ab (Taster Lenker links) | 12 V dig. | Bl.73.3 | TBD |
 | DI12 | Zusatzhydraulik 3 Auf (Taster Lenker links) | 12 V dig. | Bl.73.3 | TBD |
-| DI13 | Vorwahl Fernbedienung ein (Wahlschalter 40S6) | 12 V dig. | Bl.72.7 | TBD |
+| DI13 | Vorwahl Fernbedienung ein (Wahlschalter 40S6) – **Phase 2 (Funk), Pin reservieren** | 12 V dig. | Bl.72.7 | TBD |
 | DI14 | Drucktaster Rückwärtsfahrt (Lenker rechts) | 12 V dig. | Bl.72.8 | TBD |
 
 ## Analoge Eingänge
@@ -60,7 +60,7 @@ Sensorspeisung +5 V vom Steuergerät.
 | DO10 | Zusatzhydraulik 3 Auf | 12 V | Bl.77.5 | TBD |
 | DO11 | Zusatzhydraulik 3 Ab | 12 V | Bl.77.5 | TBD |
 | DO12 | Druckloser Umlauf (autom. bei ZH-Betätigung) | 12 V | Bl.77.3 | TBD |
-| DO13 | Motor Startfreigabe Funk | 12 V | Bl.77.4 | TBD |
+| DO13 | Motor Startfreigabe Funk – **Phase 2 (Funk), Pin reservieren** | 12 V | Bl.77.4 | TBD |
 | DO14 | Motorfehler MIL (Blinkcode, be-/entstromt in Intervallen) | 12 V | Bl.76.6 | TBD |
 | DO15 | Fahrzeugbeleuchtung (ab Zündung EIN, ohne Totmann; direkt, ohne Relais) | 12 V, **min. 4 A** | Bl.11 | TBD |
 | DO16 | Anbaugerätestecker Pin 5 (Reserve) | 12 V | Stecker | TBD |
@@ -99,15 +99,16 @@ Sensorspeisung +5 V vom Steuergerät.
 
 | Bus | Funktion |
 |---|---|
-| CAN 1 | Display (+ Kamera-Funktion am Display) |
+| CAN 1 | Display DM430 |
 | CAN 2 | Motor Kohler EFI, **J1939**, bevorzugt direkt am Controller |
-| CAN ? | Funkfernbedienung IMET (falls CAN-Empfänger) |
+| CAN 3 | Funkfernbedienung IMET – Phase 2, vorsehen |
 | Service | PLUS+1 Service Tool / „IBEX-Tester" |
 
 ## Pin-Budget
 
-Summe: **14 DI + 13 AI + 17 DO + 5 PWM + 1 AO ≈ 50 I/O** zzgl. Sensorspeisung
-und 2–3 CAN. Damit ist die 24er-Klasse ausgeschlossen; benötigt wird die
-50er-Klasse – oder Entlastung über CAN (IMET-Funkempfänger mit CAN spart die
-diskreten Funk-I/O, Reserve-Pins 5/6 optional weglassen).
+Phase 1 (ohne Funk): **13 DI + 13 AI + 16 DO + 5 PWM + 1 AO = 48 I/O** zzgl.
+Sensorspeisung und 2 CAN. Für Phase 2 (Funk) kommen DI13, DO13 und ggf. ein
+CAN-Port dazu → bei der Pinbelegung von Anfang an mit einplanen.
+Damit ist die 24er-Klasse ausgeschlossen; benötigt wird die 50er-Klasse
+(Reserve-Pins DO16/DO17 notfalls streichbar).
 → exakte Typnummer klären, siehe `90_offene_punkte.md`.

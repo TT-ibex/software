@@ -67,9 +67,9 @@ Temperaturkompensation_g50 = ( Faktor_T_größer_50 / 5 · (T_Sensor − 50) + S
   konstant bleibt (der Bediener läuft neben der Maschine).
 - Ab einem bestimmten Drehgriffwinkel gehen die Antriebe in **Gegenlauf**
   (ein Rad vorwärts, eines rückwärts → Drehen auf der Stelle).
-- Mathematische Basis: Radien um den Momentanpol (Spurbreite/Radstand),
-  siehe **Excel „Lenkkurve_4"** (Datei noch zu beschaffen,
-  → `90_offene_punkte.md`).
+- Mathematische Basis: Radien um den Momentanpol, Bediener-Radius über
+  Pythagoras (Holmlänge/Spurbreite) – vollständig dokumentiert in
+  **`51_lenkkurve.md`** (Quelle: Excel „Berechnung Lenkkurve 5").
 
 ## 5. Rückwärtsfahrt-Logik
 
