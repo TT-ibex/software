@@ -27,13 +27,17 @@ Ablöse der bisherigen Steuerung (Hydac/TTControl TTC60 + WAVE-Funk, IBEX G2-V).
 | Datei | Inhalt |
 |---|---|
 | [docs/10_funktionsuebersicht.md](docs/10_funktionsuebersicht.md) | Maschinenfunktionen und Bedienelemente |
-| [docs/20_io_liste.md](docs/20_io_liste.md) | I/O-Liste (abgeleitet aus E-Schema E2303.4, TTC60-Belegung) |
-| [docs/30_can_architektur.md](docs/30_can_architektur.md) | CAN-Busse: Display, Motor, Programmierung/Diagnose |
+| [docs/20_io_liste.md](docs/20_io_liste.md) | I/O-Liste (aus Funktionsbeschreibung + E-Schema) |
+| [docs/30_can_architektur.md](docs/30_can_architektur.md) | CAN-Busse: Display, Motor (J1939), Funk, Diagnose |
 | [docs/40_software_architektur.md](docs/40_software_architektur.md) | Modulstruktur, Zustandsautomaten, Sicherheitslogik |
+| [docs/50_regelung_und_kompensation.md](docs/50_regelung_und_kompensation.md) | Pumpenansteuerung, Druck-/Temperaturkompensation, Lenkkurve |
+| [docs/60_fehlerliste.md](docs/60_fehlerliste.md) | Fehlercodes E0001–E0020 mit Software-Reaktionen |
 | [docs/90_offene_punkte.md](docs/90_offene_punkte.md) | Offene Fragen / benötigte Unterlagen |
 
 ## Quellen
 
+- **Funktionsbeschreibung IBEX G3 mit Display** (F. Bürkle, 20.12.2023) – führende
+  Anforderungsquelle für die Software
 - E-Schema **E2303.4** (AZ Elektrotechnik Zudrell, 14.03.2024): „Mähmaschinensteuerung
   IBEX G2-V Axialkolbenpumpe mit TTC60+FB+WAVE+Display" – Referenz der Bestandssteuerung
 - Hydraulikschaltplan **0430 HY01** Rev. 01-01 (TerraTec, 23.05.2024): „Hydraulikschaltplan G3"

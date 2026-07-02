@@ -3,33 +3,62 @@
 Zwei PLUS+1-GUIDE-Projekte:
 
 1. **Hauptcontroller (XL)** – Maschinenlogik
-2. **DM430** – Anzeige/Bedienung
+2. **Display (DM430/DM700)** – Anzeige/Bedienung, Kamerafunktion, Servicemodus
 
 ## Modulstruktur Hauptcontroller
 
 ```
 Application
-├── InputHandling      Entprellen, Skalierung, Sensor-Plausibilisierung
-│                      (Bereichsüberwachung 0,5–4,5 V → Drahtbruch/Kurzschluss)
-├── SafetyManager      Totmann, Betriebsartenwahl Pult/Funk, Funkabriss,
-│                      Anlaufsperren, globale Freigaben, Bremsenlogik
-├── EngineInterface    Kohler EFI: CAN-Empfang, Startfreigabe, Störungen,
+├── InputHandling      Entprellen, Skalierung, Geber-Plausibilisierung
+│                      (0,5–4,5-V-Bereichsüberwachung → E0010–E0015)
+├── SafetyManager      Totmann, Quittierlogik, Betriebsartenwahl Pult/Funk,
+│                      Funkabriss, Startverriegelung, Bremsenlogik,
+│                      Fehlerverwaltung E0001–E0020
+├── EngineInterface    Kohler J1939-Empfang (Drehzahl, Fehler, Drosselklappe,
+│                      Temperaturen), Drehzahl-Sollwert AO01 (1500–3600 U/min),
+│                      Standgas-Anforderung, MIL-Blinkcode, Startfreigabe Funk,
 │                      Betriebsstundenzähler
-├── DriveControl       Fahrantrieb links/rechts: Sollwertbildung aus Daumenrad
-│                      + Lenkung, Rampen, Max-Speed-Begrenzung, Rückwärts-
-│                      freigabe, Drucküberwachung, Stromregelung PWM01–PWM04
-├── ImplementControl   Arbeitsgerät: Ein/Aus, Drehrichtung, Hochlauframpe,
-│                      Max-Begrenzung (Poti), Überlast über Druckaufnehmer,
-│                      Stromregelung PWM05
-├── AuxFunctions       Zusatzhydraulik 1/2 (Auf/Ab), druckloser Umlauf,
-│                      Achsverstellung, Option Silomax
-├── ThermalMonitor     Öltemperaturen, Warn-/Abschaltgrenzen
-├── DisplayComms       CAN-Telegramme von/zum DM430
-├── RemoteControl      Funkbefehle einlesen, Timeout-Überwachung
-└── ParameterManager   EEPROM-Parameter (Rampen, Ströme, Grenzen), Defaults
+├── DriveControl       Fahrantrieb links/rechts: Daumenrad + Lenkkurve,
+│                      Max-Speed-Poti, Rückwärtsfahrt-Automat, Daumenrad-Fenster,
+│                      Temperatur-/Druckkompensation, Stromregelung PWM01–PWM04,
+│                      Druckspitzen- und Plausibilitätsüberwachung
+├── ImplementControl   Arbeitsgerät: Wippschalter-Freigabe + Taster-Toggle,
+│                      Zapfwellensymbol-Status, Poti-Sollwert, Endstrom je
+│                      Betriebsart, Druckabschneidung, Stromregelung PWM05
+├── AttachmentSocket   7-poliger Anbaugerätestecker: SMR/SML-Ablauflogik je
+│                      Betriebsart, Reserve-Ausgänge Pin 5/6
+├── AuxFunctions       ZH1/ZH2/ZH3 (Auf/Ab), druckloser Umlauf (autom.),
+│                      Achsverstellung mit Vorrang vor ZH
+├── LightControl       Fahrzeugbeleuchtung über Display-Button (DO15, 4 A),
+│                      aktiv ab Zündung EIN, unabhängig vom Totmann
+├── ThermalMonitor     Öltemperaturen (90/100/85 °C-Logik), Öldrücke (E0017/E0018)
+├── OperatingModes     Betriebsarten 1/2/3/X: Parametersätze (Endstrom,
+│                      Druckgrenzen, SMR/SML-Funktion, Name)
+├── RemoteControl      IMET-Funk: Joysticks, Potis, Tasten, Normal-/Schnee-
+│                      fräsenbetrieb, Timeout-Überwachung, Motor-Fernstart
+├── DisplayComms       CAN-Telegramme von/zum Display
+└── ParameterManager   EEPROM-Parameter (siehe 50_regelung_und_kompensation.md),
+                       Defaults, Servicezugang („IBEX-Tester"-Ersatz)
 ```
 
-## Zentrale Zustandsautomaten
+## Zentrale Abläufe
+
+### Totmann-Logik (führend, sicherheitsrelevant)
+
+Totmann **nicht** betätigt:
+- Ausgänge Fahrantriebe, Arbeitsgerät Ein/Aus und Zusatzhydrauliken weggeschaltet.
+- Verbrennungsmotor auf **Standgas**.
+- **Bremse aktiv**.
+
+Totmann betätigt:
+- Bremse bleibt aktiv, bis das Daumenrad betätigt wird (dann lösen).
+- Bremse fällt automatisch wieder ein, wenn 3 s keine Fahrfunktion betätigt wurde.
+
+Totmann **losgelassen während Funktionen aktiv** (Fahren/Arbeitsgerät/ZH):
+- Alle Funktionen stoppen sofort – auch wenn Wippschalter noch EIN steht oder
+  das Daumenrad auf Maximum steht.
+- Nach erneutem Drücken des Totmanns bleiben die Funktionen **aus**, bis quittiert:
+  Wippschalter Arbeitsgerät auf Null und wieder Ein; Daumenrad auf Null (E0019).
 
 ### Betriebszustand Maschine
 
@@ -38,55 +67,52 @@ INIT → STANDBY → BEREIT → FAHREN/ARBEITEN → STOP/FEHLER
 ```
 
 - **INIT**: Selbsttest, Parameter laden, Ausgänge aus, Bremse zu.
-- **STANDBY**: Motor läuft/steht, keine Freigabe (Totmann nicht betätigt).
-- **BEREIT**: Totmann betätigt, Sollwerte in Neutral → Freigabe Antriebe,
-  Bremse lüften erst bei Fahrbefehl.
-- **FAHREN/ARBEITEN**: Sollwerte aktiv, Überwachung (Druck, Temperatur, Funk).
-- **STOP/FEHLER**: Antriebe → Neutral über Rampe bzw. sofort (je nach Fehlerklasse),
-  Bremse einfallen lassen, Arbeitsgerät aus, Fehler ans Display.
+- **STANDBY**: keine Freigabe (Totmann offen), Licht bedienbar, Anzeige aktiv.
+- **BEREIT**: Totmann gedrückt, Geber in Neutral/plausibel.
+- **FAHREN/ARBEITEN**: Sollwerte aktiv, Überwachungen laufen.
+- **STOP/FEHLER**: Reaktion gemäß Fehlerklasse (`60_fehlerliste.md`),
+  Quittierung über Totmann/Wippschalter/Daumenrad-Null.
 
-### Betriebsartenwahl
+### Betriebsartenwahl Pult/Funk
 
-- `PULT` ↔ `FUNK` über „Vorwahl Fernbedienung"; Umschaltung nur in Neutral
-  und ohne aktive Fahr-/Arbeitsfreigabe.
-- Aktive Quelle bestimmt, welcher Totmann und welche Sollwerte gelten.
+- Wahlschalter „Vorwahl Fernbedienung ein" (DI13): bestromt = Funkbetrieb,
+  **alle** Funktionen nur noch über Funk.
+- Im Funkbetrieb: Motorstartknopf softwareseitig verriegelt, sobald der Motor
+  läuft. Start nur, wenn keine Motordrehzahl anliegt und alle Potis + Schalter
+  Arbeitsgerät der Funke auf Null stehen (→ DO13 Startfreigabe).
+- Funkabriss/Timeout: Neutral, Arbeitsgerät aus, Bremse zu, Fehler anzeigen.
 
-### Totmann-/Freigabelogik (sicherheitsrelevant)
+### Arbeitsgerät-Toggle (Lenker-Taster, DI06)
 
-- Freigabe Fahren/Arbeiten **nur** bei gültigem Totmann der aktiven Quelle.
-- Totmann-Verlust während Fahrt: Sollwert → 0 (kurze Rampe), danach Bremse zu,
-  Arbeitsgerät aus.
-- Funkabriss (CAN-/Signal-Timeout): wie Totmann-Verlust, zusätzlich Fehlermeldung.
-- Wiederanlauf erst nach Neutralstellung aller Sollwertgeber (Anlaufsperre).
+Voraussetzung: Wippschalter Arbeitsgerät EIN (DI02).
 
-## Antriebsregelung Fahrantrieb
+| Aktion | Zustand | Display |
+|---|---|---|
+| Taster 1× | Arbeitsgerät EIN | Zapfwellensymbol durchgehend |
+| Taster erneut | Arbeitsgerät AUS | Zapfwellensymbol blinkt |
+| Wippschalter AUS | Arbeitsgerät AUS, Taster ohne Funktion | Symbol aus |
 
-- Sollwert = f(Daumenrad) × Lenkkorrektur(Drehgriff) je Seite,
-  begrenzt durch Max-Speed-Poti; Rückwärts nur mit Rückwärts-Taster.
-- Joystick-/Geberauswertung mit Totband, Neutralfenster und Kennlinie.
-- PWM-Ausgänge als stromgeregelte Proportionalausgänge (Endstromwerte,
-  Startstrom, Dither als Parameter).
-- Druckaufnehmer je Richtung: Anzeige + optional Druckabschneidung/Anti-Stall
-  (Sollwertreduktion bei Grenzdruck).
+### Achsverstellung / Zusatzhydraulik (Vorrang)
+
+- Achsverschiebung aktiv → keine ZH möglich.
+- ZH aktiv + Achsverschiebung angefordert → Achsverschiebung übernimmt.
+- Jede ZH-Betätigung schaltet zusätzlich den drucklosen Umlauf (DO12).
+
+### Rückwärtsfahrt
+
+Siehe `50_regelung_und_kompensation.md` (Halten = rückwärts, 2× = vorwärts,
+Loslassen = Stopp, Wiederanfahren nur nach Daumenrad-Null).
 
 ## Fehlerklassen
 
 | Klasse | Beispiel | Reaktion |
 |---|---|---|
-| Warnung | Öltemperatur hoch | Anzeige, ggf. Leistungsreduktion |
-| Fehler | Sensor außerhalb 0,5–4,5 V | Funktion sperren, Anzeige |
-| Kritisch | Totmann-/Funkverlust, Kurzschluss PWM | Neutral, Bremse zu, Neustart der Freigabe nötig |
-
-## Parameter (EEPROM, über Display einstellbar)
-
-- Rampen auf/ab je Antrieb, Neutral-Totband, Kennlinienform
-- Min-/Max-Strom je Proportionalmagnet, Dither-Frequenz/-Amplitude
-- Temperatur-Warn-/Abschaltgrenzen
-- Skalierung/Kalibrierung Geber (Neutralpunkt-Teach)
+| Hinweis | E0001/E0003 (90 °C), E0020 Service | Anzeige |
+| Fehler | E0002/E0004 (100 °C), E0005–E0009, E0016–E0018 | Arbeitsgerät abschalten/verriegeln, Anzeige, Quittierung nötig |
+| Kritisch | Totmann-Verlust (E0019), Geber ungültig (E0014/E0015), Funkabriss | keine Ausgabe an Fahrpumpen, Bremse, Quittierung nötig |
 
 ## Hinweis Sicherheit
 
-Totmann-, Stop- und Bremsfunktionen sind sicherheitsrelevant (Anlehnung an
-EN ISO 25119 / Maschinenrichtlinie). Die hart verdrahtete Stop-Kette des
-Bestands (Stop über Funk direkt in den Zündkreis) sollte beim G3 **beibehalten**
-werden – Software-Stop zusätzlich, nicht ersetzend.
+Totmann-, Stop- und Bremsfunktionen sind sicherheitsrelevant (EN ISO 25119 /
+Maschinenrichtlinie). Die hart verdrahtete Stop-Kette (STOP-Pilz der Funke in
+den Zündkreis) beim G3 **beibehalten** – Software-Stop zusätzlich, nicht ersetzend.

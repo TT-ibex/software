@@ -1,71 +1,140 @@
 # IBEX G3 – Funktionsübersicht
 
-Quelle: E-Schema E2303.4 (TTC60-Bestandssteuerung G2-V) und Hydraulikschaltplan 0430 HY01 (G3).
+Quellen: Funktionsbeschreibung IBEX G3 mit Display (F. Bürkle, 20.12.2023),
+E-Schema E2303.4, Hydraulikschaltplan 0430 HY01.
 
 ## 1. Fahrantrieb
 
 - Zwei getrennte hydrostatische Kreisläufe (links/rechts), je eine elektroproportionale
   Axialkolben-Verstellpumpe auf einen Bosch MCR3 400 ccm Radialkolbenmotor.
-- Lenkung durch Differenzansteuerung links/rechts (Drehgriff am Lenker, 0–5 V).
-- Fahrbefehl über Daumenrad vorwärts/rückwärts (0–5 V) am Lenker.
-- Maximalgeschwindigkeit Fahrantrieb über Potentiometer einstellbar (0–5 V).
-- Drucktaster Rückwärtsfahrt.
-- Je Fahrkreis zwei Druckaufnehmer (vor/zurück, 0,5–4,5 V) → Lastüberwachung,
-  Antriebsregelung (z. B. Anti-Stall / Traktionslogik).
-- Federspeicherbremse, hydraulisch gelüftet (Schaltausgang „Bremse Fahrantriebe").
+- **Daumenrad** (Poti 0–5 V) regelt die Fahrgeschwindigkeit, bezogen auf die am
+  Poti „max. Geschwindigkeit Fahrantriebe" voreingestellte Maximalgeschwindigkeit
+  (vorwärts 0–9 km/h, rückwärts 0–4,5 km/h).
+- **Drehgriff Lenkung** (Drehgeber 0–5 V): Mittelstellung = geradeaus. Ziel:
+  konstante Bedienergeschwindigkeit auch bei Kurvenfahrt → inneres **und** äußeres
+  Rad werden nach der **Lenkkurve** reduziert; ab einem bestimmten Lenkwinkel
+  Gegenlauf der Räder (siehe `50_regelung_und_kompensation.md`).
+- **Rückwärtsfahrt** über Drucktaster am rechten Handgriff: solange gedrückt →
+  rückwärts; 2× hintereinander betätigt → vorwärts; Loslassen → Stillstand.
+  Geschwindigkeit Rückwärtsfahrt = aktuell eingestellte, max. ½ der max.
+  Vorwärtsgeschwindigkeit. Wiederanfahren vorwärts erst nach Daumenrad auf Null.
+- Je Fahrkreis zwei Druckaufnehmer (vor/zurück, 0,5–4,5 V) → Druckkompensation,
+  Druckspitzenüberwachung (250 bar/1 s), Lenkungs-Plausibilisierung.
+- **Bremse** (Federspeicher, Ventil bestromt = gelüftet): aktiv bei nicht
+  betätigtem Totmann und automatisch nach 3 s ohne Fahrfunktion; wird bei
+  Betätigung des Daumenrads gelöst (Totmann vorausgesetzt).
 
-## 2. Arbeitshydraulik (Mähwerk / Anbaugerät)
+## 2. Arbeitsgerät (Mähwerk / Anbaugerät)
 
-- Eigene elektroproportionale Verstellpumpe (geschlossener Kreis).
-- Arbeitsgerät Ein/Aus am Bedienpult **und** am Lenker.
-- Umschaltung Drehrichtung Arbeitsgerät (Lenker).
-- Maximaldrehzahl Arbeitsgerät über Potentiometer (0–5 V).
-- Druckaufnehmer Arbeitsgerät (0,5–4,5 V) → Überlasterkennung.
+- Eigene elektroproportionale Verstellpumpe.
+- Freigabe über **Wippschalter Arbeitsgerät Ein/Aus** am Bedienpult; Start/Stop
+  über **Drucktaster am rechten Handgriff** (Toggle). Display: Zapfwellensymbol
+  durchgehend = ein, blinkend = per Taster ausgeschaltet, aus = Wippschalter aus.
+- **Poti max. Geschwindigkeit Arbeitsgerät** (0–5 V) regelt die Pumpenstellung:
+  Betriebsart 1 & 2: 0–30 l/min, Betriebsart 3: 0–max l/min (Endstrom je
+  Betriebsart parametrierbar, inkl. Reaktionszeit).
+- Druckaufnehmer Arbeitsgerät → Druckabschneidung, Druckspitzenüberwachung.
+- Temperatursensor Arbeitsgerät (0,5–4,5 V).
 
-## 3. Zusatzhydraulik
+## 3. Zusatzhydraulik (ZH 1–3)
 
-- Zusatzhydraulik 1: Auf/Ab (Taster + Schaltventile).
-- Zusatzhydraulik 2: Auf/Ab (Taster + Schaltventile).
-- Druckloser Umlauf Zusatzhydraulik (Schaltventil).
+- **ZH1**: Wippschalter Bedienpult (Auf/Ab).
+- **ZH2**: Wippschalter Bedienpult (Auf/Ab).
+- **ZH3**: zwei Drucktaster am linken Handgriff (Auf/Ab).
+- Bei Betätigung einer ZH wird automatisch der **drucklose Umlauf** geschaltet.
 
 ## 4. Achsverstellung / Achsverschiebung
 
-- Hydraulikzylinder über Schaltventile: ausfahren / einfahren (Taster am Bedienpult).
+- Drucktaster am linken Handgriff: ausfahren / einfahren.
+- Achsverschiebung hat **immer Vorrang** vor den Zusatzhydrauliken:
+  ZH aktiv + Achsverschiebung angefordert → Achsverschiebung übernimmt,
+  ZH wird verdrängt; Achsverschiebung aktiv → keine ZH möglich.
 
 ## 5. Motor (Kohler ECV936 E15, Benzin-EFI)
 
-- Start/Stop über Zündschalter und Funk (Startfreigabe-Relais durch Steuerung).
-- Signale Bestand: Zündung ein, Starter ein, Drehzahl, Öldruck, MIL, Motorstörung,
-  Motor-CAN (CANM_H/CANM_L – EFI-Steuergerät).
-- Betriebsstundenzähler, Lichtmaschine 360 W/30 A.
+- **CAN J1939**, bevorzugt direkt am XL-Controller angeschlossen (Daten auch ohne
+  verbautes Display auslesbar): Motordrehzahl, Motorfehler (1–3),
+  Drosselklappenstellung, Temperaturen, weitere Daten prüfen.
+- **Drehzahlregelung** über analogen Sollwert 0–5 V: 0 V = 1500 U/min,
+  5 V = 3600 U/min. Sollwertquelle: Poti Motordrehzahl (0–5 V).
+- Bei nicht betätigtem Totmann → Motor auf **Standgas**.
+- **Öldruckschalter** (masseschaltend) direkt ins Display (Pin 10) → Öldrucklampe.
+- **MIL/Motorfehler**: Pin wird in Zeitintervallen be-/entstromt → Blinkcodes
+  (falls Fehler nicht über CAN auslesbar).
+- Startfreigabe: Start nur möglich, wenn keine Motordrehzahl anliegt und alle
+  Potis + Schalter „Arbeitsgerät Ein/Aus" der Funkfernbedienung auf Null stehen.
 
-## 6. Bedienung / HMI
+## 6. Fahrzeugbeleuchtung
 
-- **Bedienpult Lenker**: Totmanntaste, Arbeitsgerät Ein/Aus, Zusatzhydraulik-Taster,
-  Achsverstellung, Vorwahl Pult/Fernbedienung, Potentiometer.
-- **Totmanntaster Lenker rechts** (separater Kontakt).
-- **Funkfernbedienung WAVE**: Vorwahl Fernbedienung, Stop über Funk,
-  Motor-Startfreigabe Funk, Totmann über Funk.
-- **Display DM430**: Anzeige Betriebsdaten (Öltemperatur, Drücke, Drehzahl,
-  Betriebsstunden, Störungen), Einstellungen/Parameter.
+- Ein/Aus über **Button am Display**; muss ab Zündung EIN funktionieren, auch
+  ohne betätigten Totmann.
+- Ausgang direkt vom Steuergerät (min. **4 A**), idealerweise ohne Relais.
 
-## 7. Überwachung / Sensorik
+## 7. Anbaugeräte-Schnittstelle: 7-polige Flanschdose
 
-- Isttemperatur Hydrauliköl (0,5–4,5 V) und Öltank (PT1000).
-- Öldruck Motor, Drehzahl Motor.
-- Kühlventilator (Silomax) – im Bestand fest verdrahtet über Relais.
+| Pin | Funktion |
+|---|---|
+| 1 | Zündungsplus |
+| 2 | Licht Ein/Aus (Lichtbutton Display) |
+| 3 | Silomax Rechtslauf **SMR** (digitaler Controller-Ausgang) |
+| 4 | Silomax Linkslauf **SML** (digitaler Controller-Ausgang) |
+| 5 | Reserve (digitaler Controller-Ausgang vorsehen) |
+| 6 | Reserve (digitaler Controller-Ausgang vorsehen) |
+| PE | Fahrzeugmasse |
 
-## 8. Nebenfunktionen (Bestand, teilweise fest verdrahtet)
+### SMR/SML-Logik (abhängig von Betriebsart)
 
-- Beleuchtung: Fahrzeugbeleuchtung, Fußraumbeleuchtung, LED-Armaturenbeleuchtung
-  (über Relais 66K8, nicht über SPS-Logik).
-- Option Silomax-Förderband: Rechtslauf/Linkslauf (2 Schaltventile).
+Bedienung über Drucktaster „Arbeitsgerät Umschaltung Drehrichtung" (rechter Handgriff):
 
-## 9. Sicherheitsfunktionen
+- **Betriebsart 1 (Ein/Aus-Funktion):** Taster toggelt Pin 3 ein/aus.
+- **Betriebsart 2 & 3 (Silomax-Funktion):** Tastenfolge zyklisch:
+  Pin 3 ein → Pin 3 aus → Pin 4 ein → Pin 4 aus → wieder Pin 3 ein → …
+- **Betriebsart X:** Auswahl Ein/Aus- oder Silomax-Funktion über IBEX-Tester.
 
-- **Totmann-Logik**: Fahr- und Arbeitsfreigabe nur bei betätigtem Totmanntaster
-  (Pult, Lenker rechts bzw. Funk – abhängig von Vorwahl).
-- **Stop über Funk** (Motorabschaltung, im Bestand hart verdrahtet in Start/Stop-Kreis).
-- Anlaufsperre: kein Start bei aktivem Fahr-/Arbeitsbefehl (neutrale Stellung).
-- Verhalten bei Funkabriss: alle Antriebe → Neutral, Bremse schließen.
-- Bremse fällt stromlos ein (federkraftbetätigt).
+## 8. Betriebsarten
+
+- Betriebsarten (1, 2, 3, X) definieren Arbeitsgeräte-Verhalten (SMR/SML-Funktion,
+  Endstrom/Mengenbereich Arbeitsgerätepumpe, Druckgrenzen, Reaktionszeiten).
+- Parametrierung je Betriebsart über **IBEX-Tester** (Startstrom, Endstrom,
+  Reaktionszeit, Name der Betriebsart).
+- Funkfernbedienung: **Normalbetrieb** und **Schneefräsen-/Stockfräsenbetrieb**,
+  Umschaltung über Tastenkombination am Sender (S10+S11 halten, S12 ziehen).
+
+## 9. Bedienung / HMI
+
+- **Bedienpult**: Totmannschalter, Wippschalter Arbeitsgerät, ZH1, ZH2,
+  Potis (max. Geschwindigkeit Fahrantrieb, Arbeitsgerät, Motordrehzahl),
+  Wahlschalter Handbetrieb/Funkbetrieb.
+- **Handgriffe**: Daumenrad, Drehgriff Lenkung, Rückwärtsfahrt-Taster,
+  Arbeitsgerät Ein/Aus + Drehrichtung (rechts), ZH3 + Achsverstellung (links).
+- **Funkfernbedienung IMET**: 2 Joysticks (J1: Achse vor/zurück + ZH1;
+  J2: Fahren + Lenken), Potis (Fahrgeschwindigkeit, Arbeitsgerät, Motordrehzahl),
+  STOP-Pilztaster, Arbeitsgerät Vorwahl/Start/Drehrichtung, ZH2/ZH3,
+  Achsverschub, Motor-Fernstart, Verbinden-Taste.
+- **Display** (DM430 lt. Vorgabe / DM700 lt. Funktionsbeschreibung – zu klären):
+  Funktionen wie IBEX G4, zusätzlich Kamerafunktion; Fehlerseite mit Pfeiltasten
+  umschaltbar; Lichtbutton; Zapfwellensymbol; Servicemodus (Drücke, Temperaturen,
+  Poti-Ausgabewerte, Drosselklappe); Betriebsstunden; Fehlercodes.
+
+## 10. Sicherheits-/Schutzfunktionen (Detail: `60_fehlerliste.md`)
+
+- **Totmannschalter**: nicht betätigt → Fahrantriebe, Arbeitsgerät, ZH aus,
+  Motor auf Standgas, Bremse aktiv. Nach Loslassen unter Last: Funktionen bleiben
+  aus, bis quittiert (Wippschalter auf Null und wieder Ein, Daumenrad auf Null).
+- Druckspitzenüberwachung 250 bar/1 s je Kreis, Abschaltgrenze 270 bar.
+- Temperaturüberwachung 90 °C Warnung / 100 °C Abschaltung Arbeitsgerät /
+  Wiederfreigabe bei 85 °C.
+- Motoröldruck- und Hydrauliköldruck-Überwachung (< 3 bar) bei Drehzahl > 1000 U/min.
+- Geber-Plausibilisierung: Daumenrad, Winkelgeber (Drehgriff), Drucksensoren –
+  bei ungültigem Signal keine Ausgabe an die Fahrpumpen.
+- Lenken nur bei plausiblem Druckwert des jeweiligen Rades (E0010–E0013).
+- Serviceintervalle 50 h / 200 h (E0020).
+- Funkbetrieb: Motorstartknopf softwareseitig verriegelt, wenn Motor läuft.
+
+## 11. Nebenfunktionen
+
+- Kühlventilator: externes Steuergerät, nur 12-V-Versorgung.
+- Schnittstelle **IBEX-Tester** & Programmierung (Bestand lt. Fa. Hainzl) –
+  bei Danfoss: PLUS+1 Service Tool / Servicemodus Display.
+- Telemetrie (Bestand: TT Connect WAVE): Motordrehzahl, Hydraulikdrücke,
+  Temperaturen, Poti-Ausgabewerte, Motordaten – Ersatzlösung für G3 offen.
